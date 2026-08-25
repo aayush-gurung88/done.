@@ -21,18 +21,18 @@ function Login() {
   }
 
   return (
-    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F5F0EC' }}>
+    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1C1917' }}>
       <div style={{ display: 'flex', flexDirection: 'row', width: '85%', maxWidth: '960px', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ width: '45%', paddingRight: '48px' }}>
-          <h1 style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '48px', fontWeight: 800, color: '#3D3D3D', marginBottom: '40px' }}>
+          <h1 style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '48px', fontWeight: 800, color: '#F5F0E8', marginBottom: '40px' }}>
             Welcome Back!!
           </h1>
 
           <div style={{ position: 'relative', marginBottom: '26px' }}>
-            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#F5F0EC', padding: '0 8px', fontSize: '13px', color: '#8D8D8D' }}>
+            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#6B6560' }}>
               Email
             </span>
-            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#9B9B9B' }}>
+            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
               ✉
             </span>
             <input
@@ -47,22 +47,22 @@ function Login() {
                 width: '100%',
                 height: '52px',
                 borderRadius: '999px',
-                border: '1.5px solid #BEB6B0',
+                border: '1.5px solid #3D3530',
                 padding: '0 20px 0 44px',
                 fontSize: '14px',
                 background: 'transparent',
                 outline: 'none',
-                color: '#3D3D3D',
+                color: '#F5F0E8',
                 fontFamily: 'DM Sans, sans-serif',
               }}
             />
           </div>
 
           <div style={{ position: 'relative', marginBottom: '8px' }}>
-            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#F5F0EC', padding: '0 8px', fontSize: '13px', color: '#8D8D8D' }}>
+            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#6B6560' }}>
               Password
             </span>
-            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#9B9B9B' }}>
+            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
               🔒
             </span>
             <input
@@ -77,12 +77,12 @@ function Login() {
                 width: '100%',
                 height: '52px',
                 borderRadius: '999px',
-                border: '1.5px solid #BEB6B0',
+                border: '1.5px solid #3D3530',
                 padding: '0 20px 0 44px',
                 fontSize: '14px',
                 background: 'transparent',
                 outline: 'none',
-                color: '#3D3D3D',
+                color: '#F5F0E8',
                 fontFamily: 'DM Sans, sans-serif',
               }}
             />
@@ -96,7 +96,7 @@ function Login() {
                 transform: 'translateY(-50%)',
                 border: 'none',
                 background: 'none',
-                color: '#5E5E5E',
+                color: '#6B6560',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -115,7 +115,7 @@ function Login() {
               style={{
                 border: 'none',
                 background: 'transparent',
-                color: '#5E5E5E',
+                color: '#6EAF85',
                 fontSize: '14px',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -145,8 +145,8 @@ function Login() {
               width: '100%',
               height: '56px',
               borderRadius: '999px',
-              background: '#EBCFB9',
-              color: '#7D5632',
+              background: '#4D7C5F',
+              color: '#F5F0E8',
               fontSize: '18px',
               fontWeight: 700,
               border: 'none',
@@ -158,12 +158,12 @@ function Login() {
           </button>
 
           {error && (
-            <p style={{ color: '#C4908A', fontSize: '13px', textAlign: 'center', marginTop: '8px' }}>
+            <p style={{ color: '#6EAF85', fontSize: '13px', textAlign: 'center', marginTop: '8px' }}>
               {error}
             </p>
           )}
 
-          <p style={{ textAlign: 'center', fontSize: '14px', color: '#A8A8A8', marginBottom: 0 }}>
+          <p style={{ textAlign: 'center', fontSize: '14px', color: '#6B6560', marginBottom: 0 }}>
             Don&apos;t have an account?{' '}
             <a
               href="#"
@@ -171,7 +171,7 @@ function Login() {
                 e.preventDefault()
                 navigate('/signup')
               }}
-              style={{ color: '#C4908A', fontWeight: 600, textDecoration: 'none' }}
+              style={{ color: '#6EAF85', fontWeight: 600, textDecoration: 'none' }}
             >
               Sign up
             </a>
@@ -184,7 +184,7 @@ function Login() {
               width: '420px',
               height: '520px',
               borderRadius: '210px 210px 0 0',
-              background: '#EED7C6',
+              background: '#1E3328',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

@@ -162,7 +162,7 @@ const calendarStyles = `
   .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
   .day-cell-button { transition: all 0.15s; }
   .day-cell-button:hover { transform: translateY(-1px); }
-  .past-day:hover { background: #F3E5E2; border-radius: 10px; }
+  .past-day:hover { background: #1E3328; border-radius: 10px; }
   @keyframes soft-pulse { 0%, 100% { box-shadow: 0 2px 8px rgba(196,144,138,0.35); } 50% { box-shadow: 0 2px 16px rgba(196,144,138,0.6); } }
   .today-day { animation: soft-pulse 3s ease-in-out infinite; }
   .calendar-textarea::placeholder { color: #B7A29F; }
@@ -180,6 +180,11 @@ const calendarStyles = `
   .ProseMirror li { margin-bottom: 4px; }
   .ProseMirror strong { font-weight: 600; color: #2C2020; }
   .ProseMirror p.is-editor-empty:first-child::before { content: 'completed auth flow...'; color: #B7A29F; pointer-events: none; float: left; height: 0; }
+  .ProseMirror { color: #F5F0E8 !important; }
+  .ProseMirror h1 { color: #F5F0E8 !important; }
+  .ProseMirror h2 { color: #F5F0E8 !important; }
+  .ProseMirror strong { color: #F5F0E8 !important; }
+  .ProseMirror p.is-editor-empty:first-child::before { color: #6B6560 !important; }
   @keyframes flip {
     0% { transform: rotateX(0deg); }
     50% { transform: rotateX(-90deg); }
@@ -187,8 +192,8 @@ const calendarStyles = `
   }
   .flip-card { animation: flip 0.6s ease-in-out; }
   .clock-digit {
-    background: #F3E6E3;
-    color: #2C2020;
+    background: #1E3328;
+    color: #6EAF85;
     font-family: 'DM Sans', sans-serif;
     font-size: 22px;
     font-weight: 600;
@@ -199,7 +204,7 @@ const calendarStyles = `
     letter-spacing: 1px;
   }
   .clock-separator {
-    color: #C4908A;
+    color: #4D7C5F;
     font-size: 20px;
     font-weight: 600;
     padding: 0 2px;
@@ -208,7 +213,7 @@ const calendarStyles = `
   .clock-ampm {
     font-size: 11px;
     font-weight: 500;
-    color: #8A5F59;
+    color: #6B6560;
     align-self: flex-end;
     padding-bottom: 2px;
     letter-spacing: 0.08em;
@@ -216,29 +221,29 @@ const calendarStyles = `
 `
 
   return (
-    <div style={{ margin: '0 auto', maxWidth: '92vw', minHeight: '100vh', alignItems: 'flex-start', background: '#F7F3F0', padding: '24px 16px', boxSizing: 'border-box', width: '100%' }}>
-      <div style={{ width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', border: '0.5px solid #E0D5D1', overflow: 'hidden', borderRadius: '28px', background: '#FFFFFF', boxShadow: '0 24px 60px rgba(0,0,0,0.08)' }}>
+    <div style={{ margin: '0 auto', maxWidth: '92vw', minHeight: '100vh', alignItems: 'flex-start', background: '#1C1917', padding: '24px 16px', boxSizing: 'border-box', width: '100%' }}>
+      <div style={{ width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', border: '0.5px solid #3D3530', overflow: 'hidden', borderRadius: '28px', background: '#292524', boxShadow: '0 24px 60px rgba(0,0,0,0.08)' }}>
         <style>{calendarStyles}</style>
       
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 32px', borderBottom: '0.5px solid #E0D5D1', background: '#FFFFFF', boxShadow: '0 1px 15px rgba(0,0,0,0.04)', zIndex: 1 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 32px', borderBottom: '0.5px solid #3D3530', background: '#292524', boxShadow: '0 1px 15px rgba(0,0,0,0.3)', zIndex: 1 }}>
         
         {/* Logo */}
-        <div style={{ fontFamily: 'Lora, serif', fontSize: '20px', fontWeight: 700, color: '#2C2020', letterSpacing: '-0.02em' }}>
+        <div style={{ fontFamily: 'Lora, serif', fontSize: '20px', fontWeight: 700, color: '#F5F0E8', letterSpacing: '-0.02em' }}>
           done<span style={{ color: '#C4908A' }}>.</span>
         </div>
 
         {/* Right side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ fontSize: '12px', color: '#8A5F59', background: '#F3E6E3', border: '0.5px solid #E6D1CE', padding: '5px 12px', borderRadius: '20px', fontWeight: 500 }}>
+          <div style={{ fontSize: '12px', color: '#6EAF85', background: '#1E3328', border: '0.5px solid #4D7C5F', padding: '5px 12px', borderRadius: '20px', fontWeight: 500 }}>
             🌱 {streak} day streak
           </div>
-          <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#E9D5D2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 500, color: '#8A5F59' }}>
+          <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#1E3328', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85' }}>
             {userInitial}
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            style={{ background: 'transparent', border: '1px solid #D1B1AA', color: '#8A5F59', borderRadius: '12px', padding: '8px 12px', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}
+            style={{ background: 'transparent', border: '1px solid #3D3530', color: '#A8A29E', borderRadius: '12px', padding: '8px 12px', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}
           >
             Sign out
           </button>
@@ -253,18 +258,18 @@ const calendarStyles = `
 <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', marginBottom: '20px', gap: '24px' }}>
   {/* Quote left */}
   {quote && (
-    <div style={{ flex: 1, borderRadius: '18px', background: '#FFFFFF', boxShadow: '0 10px 24px rgba(196,144,138,0.12)', textAlign: 'center', padding: '22px 22px 26px' }}>
-      <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: '14px', color: '#8A7F7A', lineHeight: 1.8, margin: 0 }}>
+    <div style={{ flex: 1, borderRadius: '18px', background: '#292524', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', borderLeft: '3px solid #4D7C5F', textAlign: 'center', padding: '22px 22px 26px' }}>
+      <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: '14px', color: '#A8A29E', lineHeight: 1.8, margin: 0 }}>
         "{quote}"
       </p>
-      <p style={{ fontSize: '12px', color: '#A68E88', marginTop: '8px', letterSpacing: '0.04em' }}>
+      <p style={{ fontSize: '12px', color: '#6B6560', marginTop: '8px', letterSpacing: '0.04em' }}>
         — {quoteAuthor}
       </p>
     </div>
   )}
 
   {/* Clock right */}
-  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#FFFFFF', borderRadius: '18px', padding: '18px 20px', boxShadow: '0 10px 24px rgba(196,144,138,0.12)', flexShrink: 0 }}>
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#292524', borderRadius: '18px', padding: '18px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
       <span className="clock-digit">{String(hours).padStart(2, '0')}</span>
       <span className="clock-separator">:</span>
@@ -275,21 +280,21 @@ const calendarStyles = `
     </div>
   </div>
 </div>
-    <hr style={{ border: 'none', borderTop: '0.5px solid #E0D5D1', margin: '0 32px 28px 32px' }} />
+    <hr style={{ border: 'none', borderTop: '0.5px solid #3D3530', margin: '0 32px 28px 32px' }} />
     {/* Month nav */}
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
-      <button className="nav-arrow" onClick={() => changeMonth(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8A5F59', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>←</button>
-      <div style={{ fontFamily: 'Lora, serif', fontSize: '20px', fontWeight: 500, color: '#2C2020' }}>
+      <button className="nav-arrow" onClick={() => changeMonth(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>←</button>
+      <div style={{ fontFamily: 'Lora, serif', fontSize: '20px', fontWeight: 500, color: '#F5F0E8' }}>
         {monthNames[currentMonth]} {currentYear}
       </div>
-      <button className="nav-arrow" onClick={() => changeMonth(1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8A5F59', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>→</button>
+      <button className="nav-arrow" onClick={() => changeMonth(1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>→</button>
     </div>
 
     {/* Calendar grid */}
-    <div style={{ background: '#FFFFFF', borderRadius: '22px', padding: '18px 14px 20px', boxShadow: '0 10px 24px rgba(196,144,138,0.08)', margin: '0 12px 0 12px' }}>
+    <div style={{ background: '#292524', borderRadius: '22px', padding: '18px 14px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', margin: '0 12px 0 12px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '16px' }}>
         {weekdays.map(d => (
-          <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#8A5F59', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>{d}</div>
+          <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>{d}</div>
         ))}
       </div>
 
@@ -303,13 +308,13 @@ const calendarStyles = `
         const isSelected = selectedDay === d
 
         let bg = 'transparent'
-        let color = '#8A5F59'
+        let color = '#A8A29E'
         let cursor = 'pointer'
         let fontWeight = 400
 
-        if (todayDay) { bg = isSelected ? '#A86B60' : '#C4908A'; color = '#fff'; fontWeight = 500 }
-        else if (future) { color = '#C7B0AB'; cursor = 'not-allowed' }
-        else if (isSelected) { bg = '#F3E6E3'; color = '#2C2020' }
+        if (todayDay) { bg = isSelected ? '#3A6B4D' : '#4D7C5F'; color = '#fff'; fontWeight = 500 }
+        else if (future) { color = '#6B6560'; cursor = 'not-allowed' }
+        else if (isSelected) { bg = '#1E3328'; color = '#F5F0E8' }
 
         return (
           <div key={d} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2px' }}>
@@ -330,7 +335,7 @@ const calendarStyles = `
             >
               {d}
               {hasEntry && !todayDay && (
-                <span style={{ position: 'absolute', bottom: '4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', borderRadius: '50%', background: '#C4908A' }} />
+                <span style={{ position: 'absolute', bottom: '4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', borderRadius: '50%', background: '#6EAF85' }} />
               )}
             </div>
           </div>
@@ -340,16 +345,16 @@ const calendarStyles = `
   </div>
 </div>
   {/* Popup card */}
-  <div onClick={() => { setSelectedDay(null); setPanelOpen(false) }} style={{ display: panelOpen ? 'flex' : 'none', position: 'fixed', inset: 0, alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.28)', padding: '24px', zIndex: 1000 }}>
-    <div onClick={e => e.stopPropagation()} style={{ width: 'min(520px, 100%)', maxHeight: 'calc(100vh - 96px)', overflow: 'hidden', borderRadius: '28px', background: '#FFFFFF', boxShadow: '0 24px 60px rgba(0,0,0,0.16)', position: 'relative', display: 'flex', flexDirection: 'column', padding: '32px 24px' }}>
+  <div onClick={() => { setSelectedDay(null); setPanelOpen(false) }} style={{ display: panelOpen ? 'flex' : 'none', position: 'fixed', inset: 0, alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.6)', padding: '24px', zIndex: 1000 }}>
+    <div onClick={e => e.stopPropagation()} style={{ width: 'min(520px, 100%)', maxHeight: 'calc(100vh - 96px)', overflow: 'hidden', borderRadius: '28px', background: '#292524', boxShadow: '0 24px 60px rgba(0,0,0,0.5)', position: 'relative', display: 'flex', flexDirection: 'column', padding: '32px 24px' }}>
       <button
         className="close-btn"
         onClick={() => { setSelectedDay(null); setPanelOpen(false) }}
-        style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', cursor: 'pointer', color: '#8A5F59', fontSize: '24px', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}
+        style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', cursor: 'pointer', color: '#6B6560', fontSize: '24px', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}
       >×</button>
 
       {/* Date label */}
-      <div style={{ fontSize: '13px', fontWeight: 500, color: '#8A5F59', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
+      <div style={{ fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
         {selectedDay && (() => {
           const d = new Date(currentYear, currentMonth, selectedDay)
           const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
@@ -359,7 +364,7 @@ const calendarStyles = `
       </div>
 
       {/* Panel heading */}
-      <div style={{ fontFamily: 'Lora, serif', fontSize: '19px', fontStyle: 'italic', color: '#2C2020', marginBottom: '12px' }}>
+      <div style={{ fontFamily: 'Lora, serif', fontSize: '19px', fontStyle: 'italic', color: '#F5F0E8', marginBottom: '12px' }}>
         {selectedDay && isPast(currentYear, currentMonth, selectedDay) ? 'what got done' : "What did you complete today?"}
       </div>
 
@@ -376,7 +381,7 @@ const calendarStyles = `
             <button
               key={btn.label}
               onClick={btn.action}
-              style={{ background: btn.active ? '#F3E6E3' : 'transparent', border: '0.5px solid', borderColor: btn.active ? '#C4908A' : '#E0D5D1', borderRadius: '6px', padding: '6px 14px', fontSize: '13px', fontWeight: 600, color: btn.active ? '#C4908A' : '#8A5F59', cursor: 'pointer' }}
+              style={{ background: btn.active ? '#1E3328' : 'transparent', border: '0.5px solid', borderColor: btn.active ? '#4D7C5F' : '#3D3530', borderRadius: '6px', padding: '6px 14px', fontSize: '13px', fontWeight: 600, color: btn.active ? '#6EAF85' : '#A8A29E', cursor: 'pointer' }}
             >
               {btn.label}
             </button>
@@ -385,14 +390,14 @@ const calendarStyles = `
       )}
 
       {/* TipTap Editor */}
-      <div style={{ flex: 1, overflowY: 'auto', minHeight: '0', fontSize: '15px', lineHeight: 1.8, color: '#3A3830', fontFamily: 'DM Sans, sans-serif' }}>
+      <div style={{ flex: 1, overflowY: 'auto', minHeight: '0', fontSize: '15px', lineHeight: 1.8, color: '#F5F0E8', fontFamily: 'DM Sans, sans-serif' }}>
         <EditorContent editor={editor} />
       </div>
 
       {/* Footer */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', paddingTop: '16px', borderTop: '0.5px solid #E0D5D1' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', paddingTop: '16px', borderTop: '0.5px solid #3D3530' }}>
         {selectedDay && isPast(currentYear, currentMonth, selectedDay) ? (
-          <span style={{ fontSize: '11px', color: '#B5B0A6', fontStyle: 'italic' }}>read only</span>
+          <span style={{ fontSize: '11px', color: '#6B6560', fontStyle: 'italic' }}>read only</span>
         ) : (
           <>
             <button
@@ -430,7 +435,7 @@ const calendarStyles = `
                   }
                 }
               }}
-              style={{ fontSize: '13px', fontWeight: 500, background: saved ? '#D9B2A6' : '#C4908A', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '10px', cursor: 'pointer' }}
+              style={{ fontSize: '13px', fontWeight: 500, background: saved ? '#3A6B4D' : '#4D7C5F', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '10px', cursor: 'pointer' }}
             >
               {saved ? '✓ Saved' : entries[entryKey(currentYear, currentMonth, selectedDay)]?.id ? 'Update' : 'Save'}
             </button>
