@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useEditor, EditorContent } from '@tiptap/react'
@@ -32,6 +32,8 @@ const [entries, setEntries] = useState({})
 const [streak, setStreak] = useState(0)
 
 const [panelOpen, setPanelOpen] = useState(false)
+const dialogRef = useRef(null)
+const closeButtonRef = useRef(null)
 const [panelContent, setPanelContent] = useState('')
 const [saved, setSaved] = useState(false)
 
@@ -41,6 +43,8 @@ const [time, setTime] = useState(new Date())
 
 const editor = useEditor({
   extensions: [StarterKit],
+  shouldRerenderOnTransaction: true,
+  editorProps: { attributes: { role: 'textbox', 'aria-label': 'Daily entry', 'aria-multiline': 'true' } },
   content: '',
   editable: true,
   onUpdate: ({ editor }) => {
@@ -48,6 +52,47 @@ const editor = useEditor({
     setSaved(false)
   },
 })
+
+useEffect(() => {
+  if (!panelOpen) return
+
+  const previousFocus = document.activeElement
+  closeButtonRef.current?.focus()
+
+  const handleDialogKeyDown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      setSelectedDay(null)
+      setPanelOpen(false)
+      return
+    }
+    if (event.key !== 'Tab' || !dialogRef.current) return
+
+    const focusable = Array.from(dialogRef.current.querySelectorAll(
+      'button:not(:disabled), [href], input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+    )).filter(element => element.getClientRects().length > 0)
+    if (!focusable.length) {
+      event.preventDefault()
+      return
+    }
+
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+
+  document.addEventListener('keydown', handleDialogKeyDown)
+  return () => {
+    document.removeEventListener('keydown', handleDialogKeyDown)
+    if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus()
+  }
+}, [panelOpen])
 
 // useState(new Date()) — stores the current time in React state
 // setInterval(() => setTime(new Date()), 1000) — every 1000 milliseconds (1 second) it updates the time state with the current time
@@ -157,7 +202,22 @@ const blanks = Array(firstDay).fill(null)
 const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
 
 const calendarStyles = `
+  .entry-overlay { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); padding: 24px; z-index: 1000; }
+  .entry-dialog { width: min(560px, 100%); max-height: min(720px, calc(100vh - 48px)); max-height: min(720px, calc(100dvh - 48px)); overflow-y: auto; border-radius: 24px; background: #292524; box-shadow: 0 24px 60px rgba(0,0,0,0.5); position: relative; display: flex; flex-direction: column; padding: 32px; box-sizing: border-box; }
+  .entry-close { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #625952; border-radius: 12px; background: #332E2B; color: #F5F0E8; cursor: pointer; font-size: 24px; line-height: 1; }
+  .entry-close:hover { background: #463F3A; }
+  .entry-close:focus-visible, .entry-format:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 2px; }
+  .entry-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #4B433D; }
+  .entry-format { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid #625952; border-radius: 9px; background: transparent; color: #D9D2CC; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .entry-format[aria-pressed="true"] { background: #1E3328; border-color: #6EAF85; color: #A7D9B7; }
+  .entry-format:disabled { opacity: 0.5; cursor: not-allowed; }
+  .entry-editor { flex: 1; overflow-y: auto; min-height: 180px; padding: 16px; border: 1px solid #4B433D; border-radius: 12px; background: #24211F; font-size: 15px; line-height: 1.8; color: #F5F0E8; font-family: 'DM Sans', sans-serif; }
+  .entry-editor:focus-within { border-color: #6EAF85; }
+  .entry-readonly { margin: 0 0 14px; padding: 10px 12px; border-radius: 9px; background: #1E3328; color: #B4D9C0; font-size: 13px; line-height: 1.5; }
   @media (max-width: 640px) {
+    .entry-overlay { padding: 0; align-items: stretch; }
+    .entry-dialog { width: 100%; max-height: 100vh; min-height: 100vh; max-height: 100dvh; min-height: 100dvh; border-radius: 0; padding: 24px 16px max(20px, env(safe-area-inset-bottom)); }
+    .entry-editor { min-height: 120px; }
     .calendar-page { max-width: 100% !important; padding: 12px 8px !important; }
     .calendar-shell { border-radius: 18px !important; }
     .calendar-header { padding: 12px 14px !important; gap: 8px; }
@@ -173,7 +233,6 @@ const calendarStyles = `
   }
 
   .nav-arrow:hover { background: #F4E8E6; }
-  .close-btn:hover { color: #2C2020 !important; }
   .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
   .day-cell-button { transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
   .day-cell-button:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 3px; }
@@ -377,16 +436,18 @@ const calendarStyles = `
   </div>
 </div>
   {/* Popup card */}
-  <div onClick={() => { setSelectedDay(null); setPanelOpen(false) }} style={{ display: panelOpen ? 'flex' : 'none', position: 'fixed', inset: 0, alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.6)', padding: '24px', zIndex: 1000 }}>
-    <div onClick={e => e.stopPropagation()} style={{ width: 'min(520px, 100%)', maxHeight: 'calc(100vh - 96px)', overflow: 'hidden', borderRadius: '28px', background: '#292524', boxShadow: '0 24px 60px rgba(0,0,0,0.5)', position: 'relative', display: 'flex', flexDirection: 'column', padding: '32px 24px' }}>
+  {panelOpen && <div className="entry-overlay" onClick={() => { setSelectedDay(null); setPanelOpen(false) }}>
+    <div ref={dialogRef} className="entry-dialog" role="dialog" aria-modal="true" aria-labelledby="entry-heading" aria-describedby="entry-date" onClick={e => e.stopPropagation()}>
       <button
-        className="close-btn"
+        ref={closeButtonRef}
+        type="button"
+        className="entry-close"
+        aria-label="Close entry"
         onClick={() => { setSelectedDay(null); setPanelOpen(false) }}
-        style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', cursor: 'pointer', color: '#6B6560', fontSize: '24px', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}
-      >×</button>
+      ><span aria-hidden="true">×</span></button>
 
       {/* Date label */}
-      <div style={{ fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
+      <div id="entry-date" style={{ fontSize: '13px', fontWeight: 500, color: '#8BC99E', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', paddingRight: '48px' }}>
         {selectedDay && (() => {
           const d = new Date(currentYear, currentMonth, selectedDay)
           const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
@@ -396,24 +457,33 @@ const calendarStyles = `
       </div>
 
       {/* Panel heading */}
-      <div style={{ fontFamily: 'Lora, serif', fontSize: '19px', fontStyle: 'italic', color: '#F5F0E8', marginBottom: '12px' }}>
-        {selectedDay && isPast(currentYear, currentMonth, selectedDay) ? 'what got done' : "What did you complete today?"}
-      </div>
+      <h2 id="entry-heading" style={{ fontFamily: 'Lora, serif', fontSize: '21px', fontStyle: 'italic', fontWeight: 500, color: '#F5F0E8', margin: '0 48px 16px 0' }}>
+        {selectedDay && isPast(currentYear, currentMonth, selectedDay) ? 'What got done' : 'What did you complete today?'}
+      </h2>
+
+      {selectedDay && isPast(currentYear, currentMonth, selectedDay) && (
+        <p className="entry-readonly">Past entries are read-only.</p>
+      )}
 
       {/* Toolbar - hidden for past dates */}
       {!(selectedDay && isPast(currentYear, currentMonth, selectedDay)) && (
-        <div style={{ display: 'flex', gap: '6px', marginBottom: '10px', paddingBottom: '10px', borderBottom: '0.5px solid #E0D5D1' }}>
+        <div className="entry-toolbar" role="group" aria-label="Text formatting">
           {[
-            { label: 'B', action: () => editor.chain().focus().toggleBold().run(), active: editor?.isActive('bold') },
-            { label: 'H1', action: () => editor.chain().focus().toggleHeading({ level: 1 }).run(), active: editor?.isActive('heading', { level: 1 }) },
-            { label: 'H2', action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), active: editor?.isActive('heading', { level: 2 }) },
-            { label: '•', action: () => editor.chain().focus().toggleBulletList().run(), active: editor?.isActive('bulletList') },
-            { label: '1.', action: () => editor.chain().focus().toggleOrderedList().run(), active: editor?.isActive('orderedList') },
+            { label: 'B', name: 'Bold', action: () => editor.chain().focus().toggleBold().run(), active: editor?.isActive('bold') },
+            { label: 'H1', name: 'Heading 1', action: () => editor.chain().focus().toggleHeading({ level: 1 }).run(), active: editor?.isActive('heading', { level: 1 }) },
+            { label: 'H2', name: 'Heading 2', action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), active: editor?.isActive('heading', { level: 2 }) },
+            { label: '•', name: 'Bulleted list', action: () => editor.chain().focus().toggleBulletList().run(), active: editor?.isActive('bulletList') },
+            { label: '1.', name: 'Numbered list', action: () => editor.chain().focus().toggleOrderedList().run(), active: editor?.isActive('orderedList') },
           ].map(btn => (
             <button
               key={btn.label}
+              type="button"
+              className="entry-format"
+              aria-label={btn.name}
+              title={btn.name}
+              aria-pressed={Boolean(btn.active)}
+              disabled={!editor}
               onClick={btn.action}
-              style={{ background: btn.active ? '#1E3328' : 'transparent', border: '0.5px solid', borderColor: btn.active ? '#4D7C5F' : '#3D3530', borderRadius: '6px', padding: '6px 14px', fontSize: '13px', fontWeight: 600, color: btn.active ? '#6EAF85' : '#A8A29E', cursor: 'pointer' }}
             >
               {btn.label}
             </button>
@@ -422,18 +492,20 @@ const calendarStyles = `
       )}
 
       {/* TipTap Editor */}
-      <div style={{ flex: 1, overflowY: 'auto', minHeight: '0', fontSize: '15px', lineHeight: 1.8, color: '#F5F0E8', fontFamily: 'DM Sans, sans-serif' }}>
+      <div className="entry-editor">
         <EditorContent editor={editor} />
       </div>
 
       {/* Footer */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', paddingTop: '16px', borderTop: '0.5px solid #3D3530' }}>
         {selectedDay && isPast(currentYear, currentMonth, selectedDay) ? (
-          <span style={{ fontSize: '11px', color: '#6B6560', fontStyle: 'italic' }}>read only</span>
+          <span style={{ fontSize: '13px', color: '#B4D9C0' }}>Read-only entry</span>
         ) : (
           <>
             <button
+              type="button"
               className="save-button"
+              disabled={!editor}
               onClick={async () => {
                 if (editor.isEmpty) return
                 const content = editor.getHTML()
@@ -475,7 +547,7 @@ const calendarStyles = `
         )}
       </div>
     </div>
-  </div>
+  </div>}
 </div>
 
     </div>
