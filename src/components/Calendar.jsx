@@ -175,11 +175,19 @@ const calendarStyles = `
   .nav-arrow:hover { background: #F4E8E6; }
   .close-btn:hover { color: #2C2020 !important; }
   .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
-  .day-cell-button { transition: all 0.15s; }
-  .day-cell-button:hover { transform: translateY(-1px); }
+  .day-cell-button { transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
+  .day-cell-button:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 3px; }
+  .day-cell-button:disabled { opacity: 0.55; }
+  .calendar-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-top: 18px; color: #B8B2AC; font-size: 12px; }
+  .calendar-legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .calendar-legend-today { width: 12px; height: 12px; background: #4D7C5F; border-radius: 50%; }
+  .calendar-legend-entry { width: 7px; height: 7px; background: #8BD3A2; border-radius: 50%; }
+  .calendar-legend-selected { width: 12px; height: 12px; border: 2px solid #A7D9B7; border-radius: 4px; }
+  .day-cell-button:not(:disabled):hover { transform: translateY(-1px); }
   .past-day:hover { background: #1E3328; border-radius: 10px; }
   @keyframes soft-pulse { 0%, 100% { box-shadow: 0 2px 8px rgba(196,144,138,0.35); } 50% { box-shadow: 0 2px 16px rgba(196,144,138,0.6); } }
   .today-day { animation: soft-pulse 3s ease-in-out infinite; }
+  .today-day[aria-pressed="true"] { animation: none; }
   .calendar-textarea::placeholder { color: #B7A29F; }
   .calendar-textarea:disabled { background: rgba(247,239,237,0.65); color: #9A7F7A; cursor: not-allowed; }
   .save-button { transition: background 0.2s, transform 0.15s; }
@@ -333,7 +341,11 @@ const calendarStyles = `
 
         return (
           <div key={d} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2px' }}>
-            <div
+            <button
+              type="button"
+              disabled={future}
+              aria-pressed={isSelected}
+              aria-label={`${monthNames[currentMonth]} ${d}, ${currentYear}${todayDay ? ', today' : ''}${hasEntry ? ', entry saved' : ', no entry'}${future ? ', future date' : ''}`}
               className={`day-cell-button ${isPast(currentYear, currentMonth, d) ? 'past-day' : ''} ${todayDay ? 'today-day' : ''}`}
               onClick={() => {
   if (future) return
@@ -346,17 +358,22 @@ const calendarStyles = `
   if (editor) editor.commands.setContent(content)
   setSaved(false)
 }}
-              style={{ position: 'relative', width: '52px', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: todayDay ? '50%' : '10px', background: bg, color, cursor, fontWeight, fontSize: '16px', transition: 'all 0.15s' }}
+              style={{ position: 'relative', width: '52px', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', padding: 0, fontFamily: 'inherit', borderRadius: todayDay ? '50%' : '10px', background: bg, color, cursor, fontWeight, fontSize: '16px', boxShadow: isSelected ? 'inset 0 0 0 2px #A7D9B7' : undefined }}
             >
               {d}
-              {hasEntry && !todayDay && (
-                <span style={{ position: 'absolute', bottom: '4px', left: '50%', transform: 'translateX(-50%)', width: '4px', height: '4px', borderRadius: '50%', background: '#6EAF85' }} />
+              {hasEntry && (
+                <span aria-hidden="true" style={{ position: 'absolute', bottom: '5px', left: '50%', transform: 'translateX(-50%)', width: '7px', height: '7px', borderRadius: '50%', background: todayDay ? '#fff' : '#8BD3A2' }} />
               )}
-            </div>
+            </button>
           </div>
         )
       })}
     </div>
+      <div className="calendar-legend" aria-label="Calendar legend">
+        <span className="calendar-legend-item"><span className="calendar-legend-today" aria-hidden="true" /> Today</span>
+        <span className="calendar-legend-item"><span className="calendar-legend-entry" aria-hidden="true" /> Entry saved</span>
+        <span className="calendar-legend-item"><span className="calendar-legend-selected" aria-hidden="true" /> Selected</span>
+      </div>
   </div>
 </div>
   {/* Popup card */}
