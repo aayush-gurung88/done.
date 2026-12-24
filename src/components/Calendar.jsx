@@ -157,6 +157,21 @@ const blanks = Array(firstDay).fill(null)
 const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
 
 const calendarStyles = `
+  @media (max-width: 640px) {
+    .calendar-page { max-width: 100% !important; padding: 12px 8px !important; }
+    .calendar-shell { border-radius: 18px !important; }
+    .calendar-header { padding: 12px 14px !important; gap: 8px; }
+    .calendar-header-actions { gap: 6px !important; }
+    .calendar-header-actions .user-avatar { display: none !important; }
+    .calendar-main { padding: 18px 8px 24px !important; }
+    .calendar-overview { flex-direction: column !important; gap: 10px !important; }
+    .calendar-quote, .calendar-clock { padding: 12px !important; }
+    .calendar-divider { margin: 0 8px 18px !important; }
+    .calendar-grid { margin: 0 !important; padding: 12px 4px 14px !important; }
+    .calendar-days { gap: 2px !important; }
+    .day-cell-button { width: 100% !important; max-width: 46px; height: auto !important; aspect-ratio: 1; font-size: 14px !important; }
+  }
+
   .nav-arrow:hover { background: #F4E8E6; }
   .close-btn:hover { color: #2C2020 !important; }
   .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
@@ -221,11 +236,11 @@ const calendarStyles = `
 `
 
   return (
-    <div style={{ margin: '0 auto', maxWidth: '92vw', minHeight: '100vh', alignItems: 'flex-start', background: '#1C1917', padding: '24px 16px', boxSizing: 'border-box', width: '100%' }}>
-      <div style={{ width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', border: '0.5px solid #3D3530', overflow: 'hidden', borderRadius: '28px', background: '#292524', boxShadow: '0 24px 60px rgba(0,0,0,0.08)' }}>
+    <div className="calendar-page" style={{ margin: '0 auto', maxWidth: '92vw', minHeight: '100vh', alignItems: 'flex-start', background: '#1C1917', padding: '24px 16px', boxSizing: 'border-box', width: '100%' }}>
+      <div className="calendar-shell" style={{ width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', border: '0.5px solid #3D3530', overflow: 'hidden', borderRadius: '28px', background: '#292524', boxShadow: '0 24px 60px rgba(0,0,0,0.08)' }}>
         <style>{calendarStyles}</style>
       
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 32px', borderBottom: '0.5px solid #3D3530', background: '#292524', boxShadow: '0 1px 15px rgba(0,0,0,0.3)', zIndex: 1 }}>
+      <div className="calendar-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 32px', borderBottom: '0.5px solid #3D3530', background: '#292524', boxShadow: '0 1px 15px rgba(0,0,0,0.3)', zIndex: 1 }}>
         
         {/* Logo */}
         <div style={{ fontFamily: 'Lora, serif', fontSize: '20px', fontWeight: 700, color: '#F5F0E8', letterSpacing: '-0.02em' }}>
@@ -233,11 +248,11 @@ const calendarStyles = `
         </div>
 
         {/* Right side */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="calendar-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ fontSize: '12px', color: '#6EAF85', background: '#1E3328', border: '0.5px solid #4D7C5F', padding: '5px 12px', borderRadius: '20px', fontWeight: 500 }}>
             🌱 {streak} day streak
           </div>
-          <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#1E3328', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85' }}>
+          <div className="user-avatar" style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#1E3328', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85' }}>
             {userInitial}
           </div>
           <button
@@ -252,13 +267,13 @@ const calendarStyles = `
 
       <div style={{ flex: 1, display: 'flex', gap: '20px' }}>
 
-  <div style={{ flex: 1, minWidth: 0, padding: '32px 34px 40px' }}>
+  <div className="calendar-main" style={{ flex: 1, minWidth: 0, padding: '32px 34px 40px' }}>
 
 {/* Quote and Clock */}
-<div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', marginBottom: '20px', gap: '24px' }}>
+<div className="calendar-overview" style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', marginBottom: '20px', gap: '24px' }}>
   {/* Quote left */}
   {quote && (
-    <div style={{ flex: 1, borderRadius: '18px', background: '#292524', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', borderLeft: '3px solid #4D7C5F', textAlign: 'center', padding: '22px 22px 26px' }}>
+    <div className="calendar-quote" style={{ flex: 1, borderRadius: '18px', background: '#292524', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', borderLeft: '3px solid #4D7C5F', textAlign: 'center', padding: '22px 22px 26px' }}>
       <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: '14px', color: '#A8A29E', lineHeight: 1.8, margin: 0 }}>
         "{quote}"
       </p>
@@ -269,7 +284,7 @@ const calendarStyles = `
   )}
 
   {/* Clock right */}
-  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#292524', borderRadius: '18px', padding: '18px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', flexShrink: 0 }}>
+  <div className="calendar-clock" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#292524', borderRadius: '18px', padding: '18px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', flexShrink: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
       <span className="clock-digit">{String(hours).padStart(2, '0')}</span>
       <span className="clock-separator">:</span>
@@ -280,7 +295,7 @@ const calendarStyles = `
     </div>
   </div>
 </div>
-    <hr style={{ border: 'none', borderTop: '0.5px solid #3D3530', margin: '0 32px 28px 32px' }} />
+    <hr className="calendar-divider" style={{ border: 'none', borderTop: '0.5px solid #3D3530', margin: '0 32px 28px 32px' }} />
     {/* Month nav */}
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
       <button className="nav-arrow" onClick={() => changeMonth(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>←</button>
@@ -291,7 +306,7 @@ const calendarStyles = `
     </div>
 
     {/* Calendar grid */}
-    <div style={{ background: '#292524', borderRadius: '22px', padding: '18px 14px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', margin: '0 12px 0 12px' }}>
+    <div className="calendar-grid" style={{ background: '#292524', borderRadius: '22px', padding: '18px 14px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', margin: '0 12px 0 12px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '16px' }}>
         {weekdays.map(d => (
           <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>{d}</div>
@@ -299,7 +314,7 @@ const calendarStyles = `
       </div>
 
       {/* Days grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
+      <div className="calendar-days" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
       {blanks.map((_, i) => <div key={`b-${i}`} />)}
       {days.map(d => {
         const future = isFuture(currentYear, currentMonth, d)
