@@ -34,8 +34,8 @@ const [streak, setStreak] = useState(0)
 const [panelOpen, setPanelOpen] = useState(false)
 const dialogRef = useRef(null)
 const closeButtonRef = useRef(null)
-const [panelContent, setPanelContent] = useState('')
-const [saved, setSaved] = useState(false)
+const savingRef = useRef(false)
+const [saveFeedback, setSaveFeedback] = useState({ status: 'idle', message: '' })
 
 const [quote, setQuote] = useState('')
 const [quoteAuthor, setQuoteAuthor] = useState('')
@@ -47,9 +47,10 @@ const editor = useEditor({
   editorProps: { attributes: { role: 'textbox', 'aria-label': 'Daily entry', 'aria-multiline': 'true' } },
   content: '',
   editable: true,
-  onUpdate: ({ editor }) => {
-    setPanelContent(editor.getHTML())
-    setSaved(false)
+  onUpdate: () => {
+    setSaveFeedback(previous => previous.status === 'saved'
+      ? { status: 'dirty', message: 'You have unsaved changes.' }
+      : previous)
   },
 })
 
@@ -62,6 +63,7 @@ useEffect(() => {
   const handleDialogKeyDown = event => {
     if (event.key === 'Escape') {
       event.preventDefault()
+      if (savingRef.current) return
       setSelectedDay(null)
       setPanelOpen(false)
       return
@@ -185,6 +187,60 @@ function isToday(y, m, d) { return y === today.getFullYear() && m === today.getM
 function isPast(y, m, d) { return new Date(y, m, d) < new Date(today.getFullYear(), today.getMonth(), today.getDate()) }
 function isFuture(y, m, d) { return new Date(y, m, d) > new Date(today.getFullYear(), today.getMonth(), today.getDate()) }
 
+async function saveEntry() {
+  if (!editor || savingRef.current) return
+  if (editor.isEmpty) {
+    setSaveFeedback({ status: 'error', message: 'Write something before saving your entry.' })
+    return
+  }
+
+  const content = editor.getHTML()
+  const key = entryKey(currentYear, currentMonth, selectedDay)
+  const existingEntry = entries[key]
+  const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 20000)
+
+  savingRef.current = true
+  setSaveFeedback({ status: 'saving', message: 'Saving your entry…' })
+
+  try {
+    const res = await fetch(existingEntry?.id ? `${API_URL}/entries/${existingEntry.id}` : `${API_URL}/entries`, {
+      method: existingEntry?.id ? 'PUT' : 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(existingEntry?.id ? { content } : { date: dateStr, content }),
+      signal: controller.signal,
+    })
+
+    if (!res.ok) {
+      let message = 'Could not save your entry. Your text is still here; please try again.'
+      if (res.status === 401) {
+        message = 'Your session may have expired. Copy your text, then sign in again.'
+      } else if (res.status === 400 && !existingEntry?.id) {
+        message = 'An entry may already exist for this day. Copy your text and reload to check before retrying.'
+      }
+      setSaveFeedback({ status: 'error', message })
+      return
+    }
+
+    const data = await res.json()
+    if (data.id == null) throw new Error('Missing entry ID')
+
+    setEntries(previous => ({ ...previous, [key]: { content, id: data.id } }))
+    setSaveFeedback(editor.getHTML() === content
+      ? { status: 'saved', message: 'Entry saved.' }
+      : { status: 'dirty', message: 'An earlier version was saved. You have unsaved changes.' })
+  } catch {
+    setSaveFeedback({
+      status: 'error',
+      message: 'Could not confirm the save. Your text is still here; check your connection and try again.',
+    })
+  } finally {
+    clearTimeout(timeout)
+    savingRef.current = false
+  }
+}
+
 function changeMonth(dir) {
   let m = currentMonth + dir
   let y = currentYear
@@ -206,6 +262,7 @@ const calendarStyles = `
   .entry-dialog { width: min(560px, 100%); max-height: min(720px, calc(100vh - 48px)); max-height: min(720px, calc(100dvh - 48px)); overflow-y: auto; border-radius: 24px; background: #292524; box-shadow: 0 24px 60px rgba(0,0,0,0.5); position: relative; display: flex; flex-direction: column; padding: 32px; box-sizing: border-box; }
   .entry-close { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #625952; border-radius: 12px; background: #332E2B; color: #F5F0E8; cursor: pointer; font-size: 24px; line-height: 1; }
   .entry-close:hover { background: #463F3A; }
+  .entry-close:disabled, .save-button:disabled { opacity: 0.6; cursor: not-allowed; }
   .entry-close:focus-visible, .entry-format:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 2px; }
   .entry-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #4B433D; }
   .entry-format { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid #625952; border-radius: 9px; background: transparent; color: #D9D2CC; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -413,9 +470,8 @@ const calendarStyles = `
   setPanelOpen(true)
   const existingEntry = entries[entryKey(currentYear, currentMonth, d)]
   const content = existingEntry?.content || ''
-  setPanelContent(content)
   if (editor) editor.commands.setContent(content)
-  setSaved(false)
+  setSaveFeedback({ status: 'idle', message: '' })
 }}
               style={{ position: 'relative', width: '52px', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', padding: 0, fontFamily: 'inherit', borderRadius: todayDay ? '50%' : '10px', background: bg, color, cursor, fontWeight, fontSize: '16px', boxShadow: isSelected ? 'inset 0 0 0 2px #A7D9B7' : undefined }}
             >
@@ -436,14 +492,15 @@ const calendarStyles = `
   </div>
 </div>
   {/* Popup card */}
-  {panelOpen && <div className="entry-overlay" onClick={() => { setSelectedDay(null); setPanelOpen(false) }}>
+  {panelOpen && <div className="entry-overlay" onClick={() => { if (!savingRef.current) { setSelectedDay(null); setPanelOpen(false) } }}>
     <div ref={dialogRef} className="entry-dialog" role="dialog" aria-modal="true" aria-labelledby="entry-heading" aria-describedby="entry-date" onClick={e => e.stopPropagation()}>
       <button
         ref={closeButtonRef}
         type="button"
         className="entry-close"
         aria-label="Close entry"
-        onClick={() => { setSelectedDay(null); setPanelOpen(false) }}
+        disabled={saveFeedback.status === 'saving'}
+        onClick={() => { if (!savingRef.current) { setSelectedDay(null); setPanelOpen(false) } }}
       ><span aria-hidden="true">×</span></button>
 
       {/* Date label */}
@@ -497,7 +554,7 @@ const calendarStyles = `
       </div>
 
       {/* Footer */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', paddingTop: '16px', borderTop: '0.5px solid #3D3530' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginTop: '20px', paddingTop: '16px', borderTop: '0.5px solid #3D3530' }}>
         {selectedDay && isPast(currentYear, currentMonth, selectedDay) ? (
           <span style={{ fontSize: '13px', color: '#B4D9C0' }}>Read-only entry</span>
         ) : (
@@ -505,44 +562,15 @@ const calendarStyles = `
             <button
               type="button"
               className="save-button"
-              disabled={!editor}
-              onClick={async () => {
-                if (editor.isEmpty) return
-                const content = editor.getHTML()
-                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`
-                const existingEntry = entries[entryKey(currentYear, currentMonth, selectedDay)]
-
-                if (existingEntry?.id) {
-                  // Update existing entry
-                  const res = await fetch(`${API_URL}/entries/${existingEntry.id}`, {
-                    method: 'PUT',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ content })
-                  })
-                  if (res.ok) {
-                    setEntries(prev => ({ ...prev, [entryKey(currentYear, currentMonth, selectedDay)]: { ...existingEntry, content } }))
-                    setSaved(true)
-                    setTimeout(() => setSaved(false), 2000)
-                  }
-                } else {
-                  // Create new entry
-                  const res = await fetch(`${API_URL}/entries`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ date: dateStr, content })
-                  })
-                  if (res.ok) {
-                    const data = await res.json()
-                    setEntries(prev => ({ ...prev, [entryKey(currentYear, currentMonth, selectedDay)]: { content, id: data.id } }))
-                    setSaved(true)
-                    setTimeout(() => setSaved(false), 2000)
-                  }
-                }
-              }}
-              style={{ fontSize: '13px', fontWeight: 500, background: saved ? '#3A6B4D' : '#4D7C5F', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '10px', cursor: 'pointer' }}
+              disabled={!editor || saveFeedback.status === 'saving'}
+              onClick={saveEntry}
+              style={{ fontSize: '13px', fontWeight: 500, background: '#4D7C5F', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '10px', cursor: saveFeedback.status === 'saving' ? 'not-allowed' : 'pointer' }}
             >
-              {saved ? '✓ Saved' : entries[entryKey(currentYear, currentMonth, selectedDay)]?.id ? 'Update' : 'Save'}
+              {saveFeedback.status === 'saving' ? 'Saving…' : entries[entryKey(currentYear, currentMonth, selectedDay)]?.id ? 'Update' : 'Save'}
             </button>
+            <span role="status" aria-live="polite" style={{ flex: '1 1 180px', fontSize: '13px', lineHeight: 1.5, color: saveFeedback.status === 'error' ? '#FFB4AB' : '#B4D9C0' }}>
+              {saveFeedback.message}
+            </span>
           </>
         )}
       </div>
