@@ -29,6 +29,9 @@ const [currentYear, setCurrentYear] = useState(today.getFullYear())
 const [currentMonth, setCurrentMonth] = useState(today.getMonth())
 const [selectedDay, setSelectedDay] = useState(null)
 const [entries, setEntries] = useState({})
+const [entriesStatus, setEntriesStatus] = useState('loading')
+const [entriesError, setEntriesError] = useState('')
+const [loadAttempt, setLoadAttempt] = useState(0)
 const [streak, setStreak] = useState(0)
 
 const [panelOpen, setPanelOpen] = useState(false)
@@ -144,22 +147,54 @@ useEffect(() => {
 }, [selectedDay, editor])
 
 useEffect(() => {
-  fetch(`${API_URL}/entries`, {
-    headers: getAuthHeaders()
-  })
-    .then(res => res.json())
-    .then(data => {
+  const controller = new AbortController()
+  let active = true
+  const timeout = setTimeout(() => controller.abort(), 30000)
+
+  async function loadEntries() {
+    try {
+      const res = await fetch(`${API_URL}/entries`, {
+        headers: getAuthHeaders(),
+        signal: controller.signal,
+      })
+      if (!res.ok) {
+        const error = new Error('Could not load entries')
+        error.status = res.status
+        throw error
+      }
+
+      const data = await res.json()
+      if (!Array.isArray(data)) throw new Error('Unexpected entries response')
+
       const mapped = {}
       data.forEach(entry => {
         const date = new Date(entry.date)
         const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
         mapped[key] = { content: entry.content, id: entry.id }
       })
+      if (!active) return
       setEntries(mapped)
       setStreak(calculateStreak(mapped))
-    })
-    .catch(err => console.error('Failed to fetch entries:', err))
-}, [])
+      setEntriesError('')
+      setEntriesStatus('loaded')
+    } catch (error) {
+      if (!active) return
+      setEntriesError(error.status === 401
+        ? 'Your session may have expired. Sign out and sign in again.'
+        : 'We couldn’t load your entries. Check your connection and try again.')
+      setEntriesStatus('error')
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+
+  loadEntries()
+  return () => {
+    active = false
+    clearTimeout(timeout)
+    controller.abort()
+  }
+}, [loadAttempt])
 
 function calculateStreak(entriesObj) {
   let count = 0
@@ -288,6 +323,14 @@ const calendarStyles = `
     .day-cell-button { width: 100% !important; max-width: 46px; height: auto !important; aspect-ratio: 1; font-size: 14px !important; }
   }
 
+  .entries-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid #4B564B; border-radius: 14px; background: #252C26; color: #D9E8DC; font-size: 13px; line-height: 1.5; }
+  .entries-notice-error { border-color: #845C55; background: #352927; color: #FFDAD4; }
+  .entries-notice p { margin: 0; flex: 1 1 180px; }
+  .entries-retry { flex-shrink: 0; border: 1px solid #A7D9B7; border-radius: 9px; background: transparent; color: #D9E8DC; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .entries-retry:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 2px; }
+  .entries-spinner { width: 16px; height: 16px; flex-shrink: 0; border: 2px solid #4D7C5F; border-top-color: #D9E8DC; border-radius: 50%; animation: entries-spin 0.8s linear infinite; }
+  @keyframes entries-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .entries-spinner { animation: none; } }
   .nav-arrow:hover { background: #3D3530; color: #F5F0E8 !important; }
   .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
   .day-cell-button { transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
@@ -373,7 +416,7 @@ const calendarStyles = `
         {/* Right side */}
         <div className="calendar-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ fontSize: '12px', color: '#6EAF85', background: '#1E3328', border: '0.5px solid #4D7C5F', padding: '5px 12px', borderRadius: '20px', fontWeight: 500 }}>
-            🌱 {streak} day streak
+            🌱 {entriesStatus === 'loaded' ? streak : '—'} day streak
           </div>
           <div className="user-avatar" style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#1E3328', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85' }}>
             {userInitial}
@@ -401,8 +444,36 @@ const calendarStyles = `
       <button type="button" aria-label="Next month" className="nav-arrow" onClick={() => changeMonth(1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>→</button>
     </div>
 
+    {entriesStatus === 'loading' && (
+      <div className="entries-notice" role="status" aria-live="polite">
+        <span className="entries-spinner" aria-hidden="true" />
+        <p>Loading your entries…</p>
+      </div>
+    )}
+    {entriesStatus === 'error' && (
+      <div className="entries-notice entries-notice-error">
+        <p role="status" aria-live="polite">{entriesError}</p>
+        <button type="button" className="entries-retry" onClick={() => {
+          setEntriesError('')
+          setEntriesStatus('loading')
+          setLoadAttempt(attempt => attempt + 1)
+        }}>Try again</button>
+      </div>
+    )}
+    {entriesStatus === 'loaded' && Object.keys(entries).length === 0 && (
+      <div className="entries-notice">
+        <p role="status">No entries yet. Select today on the calendar to write your first entry.</p>
+        {(currentYear !== today.getFullYear() || currentMonth !== today.getMonth()) && (
+          <button type="button" className="entries-retry" onClick={() => {
+            setCurrentYear(today.getFullYear())
+            setCurrentMonth(today.getMonth())
+          }}>Go to today</button>
+        )}
+      </div>
+    )}
+
     {/* Calendar grid */}
-    <div className="calendar-grid" style={{ background: '#302B28', border: '1px solid #4B433D', borderRadius: '22px', padding: '24px 18px', boxShadow: '0 12px 30px rgba(0,0,0,0.2)', margin: 0 }}>
+    <div aria-busy={entriesStatus === 'loading'} className="calendar-grid" style={{ background: '#302B28', border: '1px solid #4B433D', borderRadius: '22px', padding: '24px 18px', boxShadow: '0 12px 30px rgba(0,0,0,0.2)', margin: 0 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '16px' }}>
         {weekdays.map(d => (
           <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>{d}</div>
@@ -431,12 +502,12 @@ const calendarStyles = `
           <div key={d} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2px' }}>
             <button
               type="button"
-              disabled={future}
+              disabled={future || entriesStatus !== 'loaded'}
               aria-pressed={isSelected}
-              aria-label={`${monthNames[currentMonth]} ${d}, ${currentYear}${todayDay ? ', today' : ''}${hasEntry ? ', entry saved' : ', no entry'}${future ? ', future date' : ''}`}
+              aria-label={`${monthNames[currentMonth]} ${d}, ${currentYear}${todayDay ? ', today' : ''}${entriesStatus === 'loaded' ? (hasEntry ? ', entry saved' : ', no entry') : ', entries unavailable'}${future ? ', future date' : ''}`}
               className={`day-cell-button ${isPast(currentYear, currentMonth, d) ? 'past-day' : ''} ${todayDay ? 'today-day' : ''}`}
               onClick={() => {
-  if (future) return
+  if (future || entriesStatus !== 'loaded') return
   if (isSelected) { setSelectedDay(null); setPanelOpen(false); return }
   setSelectedDay(d)
   setPanelOpen(true)
