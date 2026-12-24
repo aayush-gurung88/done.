@@ -283,13 +283,12 @@ const calendarStyles = `
     .calendar-main { padding: 18px 8px 24px !important; }
     .calendar-overview { flex-direction: column !important; gap: 10px !important; }
     .calendar-quote, .calendar-clock { padding: 12px !important; }
-    .calendar-divider { margin: 0 8px 18px !important; }
-    .calendar-grid { margin: 0 !important; padding: 12px 4px 14px !important; }
+      .calendar-grid { margin: 0 !important; padding: 12px 4px 14px !important; }
     .calendar-days { gap: 2px !important; }
     .day-cell-button { width: 100% !important; max-width: 46px; height: auto !important; aspect-ratio: 1; font-size: 14px !important; }
   }
 
-  .nav-arrow:hover { background: #F4E8E6; }
+  .nav-arrow:hover { background: #3D3530; color: #F5F0E8 !important; }
   .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
   .day-cell-button { transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
   .day-cell-button:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 3px; }
@@ -331,28 +330,28 @@ const calendarStyles = `
   }
   .flip-card { animation: flip 0.6s ease-in-out; }
   .clock-digit {
-    background: #1E3328;
-    color: #6EAF85;
+    background: transparent;
+    color: #B4D9C0;
     font-family: 'DM Sans', sans-serif;
-    font-size: 22px;
-    font-weight: 600;
-    padding: 8px 12px;
-    border-radius: 8px;
-    min-width: 42px;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 2px 1px;
+    border-radius: 4px;
+    min-width: 22px;
     text-align: center;
     letter-spacing: 1px;
   }
   .clock-separator {
     color: #4D7C5F;
-    font-size: 20px;
-    font-weight: 600;
-    padding: 0 2px;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 0 1px;
     align-self: center;
   }
   .clock-ampm {
     font-size: 11px;
     font-weight: 500;
-    color: #6B6560;
+    color: #A8A29E;
     align-self: flex-end;
     padding-bottom: 2px;
     letter-spacing: 0.08em;
@@ -391,46 +390,19 @@ const calendarStyles = `
 
       <div style={{ flex: 1, display: 'flex', gap: '20px' }}>
 
-  <div className="calendar-main" style={{ flex: 1, minWidth: 0, padding: '32px 34px 40px' }}>
+  <div className="calendar-main" style={{ flex: 1, minWidth: 0, maxWidth: '920px', width: '100%', margin: '0 auto', padding: '32px 34px 40px', boxSizing: 'border-box' }}>
 
-{/* Quote and Clock */}
-<div className="calendar-overview" style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', marginBottom: '20px', gap: '24px' }}>
-  {/* Quote left */}
-  {quote && (
-    <div className="calendar-quote" style={{ flex: 1, borderRadius: '18px', background: '#292524', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', borderLeft: '3px solid #4D7C5F', textAlign: 'center', padding: '22px 22px 26px' }}>
-      <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: '14px', color: '#A8A29E', lineHeight: 1.8, margin: 0 }}>
-        "{quote}"
-      </p>
-      <p style={{ fontSize: '12px', color: '#6B6560', marginTop: '8px', letterSpacing: '0.04em' }}>
-        — {quoteAuthor}
-      </p>
-    </div>
-  )}
-
-  {/* Clock right */}
-  <div className="calendar-clock" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#292524', borderRadius: '18px', padding: '18px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', flexShrink: 0 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-      <span className="clock-digit">{String(hours).padStart(2, '0')}</span>
-      <span className="clock-separator">:</span>
-      <span className="clock-digit">{minutes}</span>
-      <span className="clock-separator">:</span>
-      <span className="clock-digit">{seconds}</span>
-      <span className="clock-ampm">{ampm}</span>
-    </div>
-  </div>
-</div>
-    <hr className="calendar-divider" style={{ border: 'none', borderTop: '0.5px solid #3D3530', margin: '0 32px 28px 32px' }} />
     {/* Month nav */}
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
-      <button className="nav-arrow" onClick={() => changeMonth(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>←</button>
-      <div style={{ fontFamily: 'Lora, serif', fontSize: '20px', fontWeight: 500, color: '#F5F0E8' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 4px 18px' }}>
+      <button type="button" aria-label="Previous month" className="nav-arrow" onClick={() => changeMonth(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>←</button>
+      <h2 style={{ fontFamily: 'Lora, serif', fontSize: '23px', fontWeight: 600, color: '#F5F0E8', margin: 0 }}>
         {monthNames[currentMonth]} {currentYear}
-      </div>
-      <button className="nav-arrow" onClick={() => changeMonth(1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>→</button>
+      </h2>
+      <button type="button" aria-label="Next month" className="nav-arrow" onClick={() => changeMonth(1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>→</button>
     </div>
 
     {/* Calendar grid */}
-    <div className="calendar-grid" style={{ background: '#292524', borderRadius: '22px', padding: '18px 14px 20px', boxShadow: '0 10px 24px rgba(0,0,0,0.3)', margin: '0 12px 0 12px' }}>
+    <div className="calendar-grid" style={{ background: '#302B28', border: '1px solid #4B433D', borderRadius: '22px', padding: '24px 18px', boxShadow: '0 12px 30px rgba(0,0,0,0.2)', margin: 0 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '16px' }}>
         {weekdays.map(d => (
           <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>{d}</div>
@@ -490,6 +462,35 @@ const calendarStyles = `
         <span className="calendar-legend-item"><span className="calendar-legend-selected" aria-hidden="true" /> Selected</span>
       </div>
   </div>
+
+{/* Quote and Clock */}
+<div className="calendar-overview" style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', marginTop: '20px', gap: '12px' }}>
+  {/* Quote left */}
+  {quote && (
+    <div className="calendar-quote" style={{ flex: 1, borderRadius: '14px', background: '#252220', borderLeft: '2px solid #4D7C5F', textAlign: 'left', padding: '16px 18px' }}>
+      <p style={{ fontFamily: 'Lora, serif', fontStyle: 'italic', fontSize: '13px', color: '#B8B2AC', lineHeight: 1.6, margin: 0 }}>
+        "{quote}"
+      </p>
+      <p style={{ fontSize: '12px', color: '#A8A29E', margin: '6px 0 0', letterSpacing: '0.04em' }}>
+        — {quoteAuthor}
+      </p>
+    </div>
+  )}
+
+  {/* Clock right */}
+  <div className="calendar-clock" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', background: '#252220', borderRadius: '14px', padding: '14px 18px', flexShrink: 0 }}>
+    <span style={{ color: '#A8A29E', fontSize: '10px', letterSpacing: '0.1em' }}>LOCAL TIME</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+      <span className="clock-digit">{String(hours).padStart(2, '0')}</span>
+      <span className="clock-separator">:</span>
+      <span className="clock-digit">{minutes}</span>
+      <span className="clock-separator">:</span>
+      <span className="clock-digit">{seconds}</span>
+      <span className="clock-ampm">{ampm}</span>
+    </div>
+  </div>
+</div>
+
 </div>
   {/* Popup card */}
   {panelOpen && <div className="entry-overlay" onClick={() => { if (!savingRef.current) { setSelectedDay(null); setPanelOpen(false) } }}>
