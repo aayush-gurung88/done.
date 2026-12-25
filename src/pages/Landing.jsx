@@ -6,7 +6,7 @@ function Landing() {
   const auth = useAuth()
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F5F0EC', padding: '48px 24px' }}>
+    <div className="landing-page" style={{ minHeight: '100vh', background: '#F5F0EC', padding: '48px 24px' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '50px' }}>
           <div>
@@ -36,7 +36,7 @@ function Landing() {
                 borderRadius: '999px',
                 border: '1px solid #C4908A',
                 background: '#EBCFB9',
-                color: '#7D5632',
+                color: '#724B2C',
                 fontWeight: 700,
                 padding: '12px 22px',
                 cursor: 'pointer',
@@ -48,9 +48,9 @@ function Landing() {
           </div>
         </header>
 
-        <main style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '40px', alignItems: 'center' }}>
+        <main className="landing-hero" style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '40px', alignItems: 'center' }}>
           <section>
-            <div style={{ marginBottom: '24px', color: '#C4908A', textTransform: 'uppercase', letterSpacing: '0.18em', fontSize: '13px', fontWeight: 700 }}>
+            <div style={{ marginBottom: '24px', color: '#935B55', textTransform: 'uppercase', letterSpacing: '0.18em', fontSize: '13px', fontWeight: 700 }}>
               Calm completion, daily.
             </div>
             <h1 style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '56px', lineHeight: 1.03, color: '#3D3D3D', margin: '0 0 24px' }}>
@@ -67,7 +67,7 @@ function Landing() {
                 style={{
                   borderRadius: '999px',
                   border: 'none',
-                  background: '#C4908A',
+                  background: '#834E49',
                   color: '#fff',
                   padding: '16px 30px',
                   fontSize: '16px',
@@ -119,7 +119,7 @@ function Landing() {
             </div>
             <div style={{ display: 'grid', gap: '18px' }}>
               <div style={{ display: 'grid', gap: '8px' }}>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#C4908A', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#935B55', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
                   What you can do
                 </div>
                 <div style={{ display: 'grid', gap: '12px' }}>
@@ -138,7 +138,7 @@ function Landing() {
         </main>
 
         <section style={{ marginTop: '30px' }}>
-          <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+          <div className="landing-features" style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
             <div style={{ background: '#fff', borderRadius: '28px', padding: '28px', boxShadow: '0 16px 40px rgba(189,182,176,0.12)' }}>
               <div style={{ fontSize: '15px', fontWeight: 700, color: '#3D3D3D', marginBottom: '10px' }}>Soft start</div>
               <p style={{ fontSize: '14px', lineHeight: 1.7, color: '#6A554D', margin: 0 }}>No busy dashboard — just one page for your note and a calm daily reflection.</p>
@@ -154,7 +154,7 @@ function Landing() {
           </div>
         </section>
 
-        <footer style={{ marginTop: '64px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px', color: '#8D8D8D', fontSize: '14px' }}>
+        <footer style={{ marginTop: '64px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px', color: '#6A554D', fontSize: '14px' }}>
           <div>done. — built for calm productivity</div>
           <div style={{ display: 'flex', gap: '18px' }}>
             <button

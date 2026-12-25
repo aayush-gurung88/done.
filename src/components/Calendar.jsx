@@ -138,13 +138,15 @@ useEffect(() => {
 
 const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December']
 const weekdays = ['Su','Mo','Tu','We','Th','Fr','Sa']
+const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const hours = time.getHours() % 12 || 12
 
 useEffect(() => {
   if (!editor) return
   const isReadOnly = selectedDay && isPast(currentYear, currentMonth, selectedDay)
   editor.setEditable(!isReadOnly)
-}, [selectedDay, editor])
+  editor.view.dom.setAttribute('aria-readonly', String(Boolean(isReadOnly)))
+}, [selectedDay, editor, currentMonth, currentYear])
 
 useEffect(() => {
   const controller = new AbortController()
@@ -332,7 +334,7 @@ const calendarStyles = `
   @keyframes entries-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .entries-spinner { animation: none; } }
   .nav-arrow:hover { background: #3D3530; color: #F5F0E8 !important; }
-  .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid rgba(196,144,138,0.25); outline-offset: 2px; }
+  .nav-arrow:focus-visible, .save-button:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 2px; }
   .day-cell-button { transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
   .day-cell-button:focus-visible { outline: 3px solid #A7D9B7; outline-offset: 3px; }
   .day-cell-button:disabled { opacity: 0.55; }
@@ -433,12 +435,12 @@ const calendarStyles = `
 
       <div style={{ flex: 1, display: 'flex', gap: '20px' }}>
 
-  <div className="calendar-main" style={{ flex: 1, minWidth: 0, maxWidth: '920px', width: '100%', margin: '0 auto', padding: '32px 34px 40px', boxSizing: 'border-box' }}>
+  <main className="calendar-main" style={{ flex: 1, minWidth: 0, maxWidth: '920px', width: '100%', margin: '0 auto', padding: '32px 34px 40px', boxSizing: 'border-box' }}>
 
     {/* Month nav */}
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 4px 18px' }}>
       <button type="button" aria-label="Previous month" className="nav-arrow" onClick={() => changeMonth(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>←</button>
-      <h2 style={{ fontFamily: 'Lora, serif', fontSize: '23px', fontWeight: 600, color: '#F5F0E8', margin: 0 }}>
+      <h2 aria-live="polite" aria-atomic="true" style={{ fontFamily: 'Lora, serif', fontSize: '23px', fontWeight: 600, color: '#F5F0E8', margin: 0 }}>
         {monthNames[currentMonth]} {currentYear}
       </h2>
       <button type="button" aria-label="Next month" className="nav-arrow" onClick={() => changeMonth(1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8A29E', fontSize: '18px', padding: '6px 10px', borderRadius: '6px', transition: 'all 0.15s' }}>→</button>
@@ -475,8 +477,10 @@ const calendarStyles = `
     {/* Calendar grid */}
     <div aria-busy={entriesStatus === 'loading'} className="calendar-grid" style={{ background: '#302B28', border: '1px solid #4B433D', borderRadius: '22px', padding: '24px 18px', boxShadow: '0 12px 30px rgba(0,0,0,0.2)', margin: 0 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '16px' }}>
-        {weekdays.map(d => (
-          <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>{d}</div>
+        {weekdays.map((d, index) => (
+          <div key={d} style={{ textAlign: 'center', fontSize: '13px', fontWeight: 500, color: '#6EAF85', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '4px 0' }}>
+            <span aria-hidden="true">{d}</span><span className="visually-hidden">{weekdayNames[index]}</span>
+          </div>
         ))}
       </div>
 
@@ -503,6 +507,7 @@ const calendarStyles = `
             <button
               type="button"
               disabled={future || entriesStatus !== 'loaded'}
+              aria-current={todayDay ? 'date' : undefined}
               aria-pressed={isSelected}
               aria-label={`${monthNames[currentMonth]} ${d}, ${currentYear}${todayDay ? ', today' : ''}${entriesStatus === 'loaded' ? (hasEntry ? ', entry saved' : ', no entry') : ', entries unavailable'}${future ? ', future date' : ''}`}
               className={`day-cell-button ${isPast(currentYear, currentMonth, d) ? 'past-day' : ''} ${todayDay ? 'today-day' : ''}`}
@@ -562,7 +567,7 @@ const calendarStyles = `
   </div>
 </div>
 
-</div>
+</main>
   {/* Popup card */}
   {panelOpen && <div className="entry-overlay" onClick={() => { if (!savingRef.current) { setSelectedDay(null); setPanelOpen(false) } }}>
     <div ref={dialogRef} className="entry-dialog" role="dialog" aria-modal="true" aria-labelledby="entry-heading" aria-describedby="entry-date" onClick={e => e.stopPropagation()}>

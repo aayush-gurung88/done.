@@ -11,3 +11,50 @@ body {
   background: #1C1917;
   color: #F5F0E8;
 }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[contenteditable="true"]:focus-visible {
+  outline: 3px solid #A7D9B7 !important;
+  outline-offset: 3px;
+}
+
+.landing-page button:focus-visible,
+.landing-page a:focus-visible {
+  outline-color: #245C37 !important;
+}
+
+.auth-page input::placeholder {
+  color: #A8A29E;
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .auth-layout { width: 100% !important; max-width: 440px !important; }
+  .auth-form { width: 100% !important; padding: 0 !important; }
+  .auth-page input { font-size: 16px !important; }
+  .auth-art { display: none !important; }
+  .landing-hero, .landing-features { grid-template-columns: 1fr !important; }
+  .landing-page h1 { font-size: clamp(2.25rem, 9vw, 3.5rem) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

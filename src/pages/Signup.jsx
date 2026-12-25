@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import undrawDone from '../assets/undraw_done.svg'
 
@@ -21,10 +21,21 @@ function Signup() {
     setShowPassword(prev => !prev)
   }
 
+  const handleSubmit = async event => {
+    event.preventDefault()
+    if (loading) return
+    setError('')
+    setLoading(true)
+    const result = await signUp({ fullName, email, password })
+    setLoading(false)
+    if (result.success) navigate('/login')
+    else setError(result.message)
+  }
+
   return (
-    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1C1917' }}>
-      <div style={{ display: 'flex', flexDirection: 'row', width: '85%', maxWidth: '960px', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ width: '45%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <main className="auth-page" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1C1917', padding: '24px' }}>
+      <div className="auth-layout" style={{ display: 'flex', flexDirection: 'row', width: '85%', maxWidth: '960px', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="auth-art" style={{ width: '45%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div
             style={{
               width: '420px',
@@ -41,27 +52,30 @@ function Signup() {
             <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img
                 src={undrawDone}
-                alt="illustration"
+                alt=""
                 style={{ width: '85%', height: '85%', objectFit: 'contain' }}
               />
             </div>
           </div>
         </div>
 
-        <div style={{ width: '55%', paddingLeft: '48px' }}>
+        <form className="auth-form" onSubmit={handleSubmit} style={{ width: '55%', paddingLeft: '48px' }}>
           <h1 style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '48px', fontWeight: 800, color: '#F5F0E8', marginBottom: '40px' }}>
             Create Account
           </h1>
 
           <div style={{ position: 'relative', marginBottom: '26px' }}>
-            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#6B6560' }}>
+            <label htmlFor="signup-email" style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#C9C2BC' }}>
               Email
-            </span>
-            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
+            </label>
+            <span aria-hidden="true" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
               ✉
             </span>
             <input
+              id="signup-email"
               type="email"
+              autoComplete="email"
+              required
               value={email}
               onChange={e => {
                 setEmail(e.target.value)
@@ -84,14 +98,17 @@ function Signup() {
           </div>
 
           <div style={{ position: 'relative', marginBottom: '26px' }}>
-            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#6B6560' }}>
+            <label htmlFor="signup-name" style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#C9C2BC' }}>
               Full name
-            </span>
-            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
+            </label>
+            <span aria-hidden="true" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
               👤
             </span>
             <input
+              id="signup-name"
               type="text"
+              autoComplete="name"
+              required
               value={fullName}
               onChange={e => {
                 setFullName(e.target.value)
@@ -114,14 +131,17 @@ function Signup() {
           </div>
 
           <div style={{ position: 'relative', marginBottom: '8px' }}>
-            <span style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#6B6560' }}>
+            <label htmlFor="signup-password" style={{ position: 'absolute', top: '-10px', left: '30px', background: '#292524', padding: '0 8px', fontSize: '13px', color: '#C9C2BC' }}>
               Password
-            </span>
-            <span style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
+            </label>
+            <span aria-hidden="true" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#6B6560' }}>
               🔒
             </span>
             <input
+              id="signup-password"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
               value={password}
               onChange={e => {
                 setPassword(e.target.value)
@@ -133,7 +153,7 @@ function Signup() {
                 height: '52px',
                 borderRadius: '999px',
                 border: '1.5px solid #3D3530',
-                padding: '0 20px 0 44px',
+                padding: '0 72px 0 44px',
                 fontSize: '14px',
                 background: 'transparent',
                 outline: 'none',
@@ -143,6 +163,8 @@ function Signup() {
             />
             <button
               type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-controls="signup-password"
               onClick={togglePasswordVisibility}
               style={{
                 position: 'absolute',
@@ -151,7 +173,7 @@ function Signup() {
                 transform: 'translateY(-50%)',
                 border: 'none',
                 background: 'none',
-                color: '#6B6560',
+                color: '#C9C2BC',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -164,25 +186,14 @@ function Signup() {
           </div>
 
           {error && (
-            <div style={{ color: '#6EAF85', fontSize: '13px', marginBottom: '16px' }}>
+            <div role="alert" style={{ color: '#FFB4AB', fontSize: '13px', marginBottom: '16px' }}>
               {error}
             </div>
           )}
 
           <button
-            type="button"
-            onClick={async () => {
-              setError('')
-              setLoading(true)
-              const result = await signUp({ fullName, email, password })
-              setLoading(false)
-              if (result.success) {
-                navigate('/login')
-              } else {
-                setError(result.message)
-              }
-            }}
-            disabled={!fullName || !email || !password || loading}
+            type="submit"
+            disabled={loading}
             style={{
               width: '100%',
               height: '56px',
@@ -193,28 +204,24 @@ function Signup() {
               fontWeight: 700,
               border: 'none',
               cursor: 'pointer',
-              opacity: !fullName || !email || !password || loading ? 0.6 : 1,
+              opacity: loading ? 0.6 : 1,
             }}
           >
             {loading ? 'Creating account...' : 'Create Account'}
           </button>
 
-          <p style={{ textAlign: 'center', fontSize: '14px', color: '#6B6560', marginBottom: 0 }}>
+          <p style={{ textAlign: 'center', fontSize: '14px', color: '#C9C2BC', marginBottom: 0 }}>
             Already have an account?{' '}
-            <a
-              href="#"
-              onClick={e => {
-                e.preventDefault()
-                navigate('/login')
-              }}
-              style={{ color: '#6EAF85', fontWeight: 600, textDecoration: 'none' }}
+            <Link
+              to="/login"
+              style={{ color: '#A7D9B7', fontWeight: 600, textDecoration: 'underline' }}
             >
               Sign in
-            </a>
+            </Link>
           </p>
-        </div>
+        </form>
       </div>
-    </div>
+    </main>
   )
 }
 
